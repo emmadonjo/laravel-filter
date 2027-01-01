@@ -13,19 +13,29 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.3", "8.4"]
+
+    name: PHP ${{ matrix.php }}
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-versions: 8.0
+          php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: xdebug
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Security Audit
+        run: composer audit --locked
 
       - name: Tests
         run: ./vendor/bin/phpunit
